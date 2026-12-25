@@ -88,6 +88,13 @@ value and `[Unreleased]` accumulates.
 
   Results, deviations and all 20 reports are in `benchmark/backend-fix-transfer/`.
 
+### Fixed
+
+- **Corrected a false positive in the published evaluation.** `docs/evaluation.md` §3.10 and the
+  README said a blind pass found a hard `SyntaxError` in `fastapi/full-stack-fastapi-template`.
+  The reviewed commit requires Python 3.14, where that syntax is valid (PEP 758); the pass had
+  parsed it with an older interpreter. The 0.2.0 entry below is left as written.
+
 ## [2.3.0] — 2026-11-14
 
 A minor release. `technology/dotnet.md` now says how to score a blocking call in ASP.NET Core

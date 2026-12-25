@@ -427,9 +427,9 @@ report a vulnerability in the bundled script, see [SECURITY.md](SECURITY.md).
   including three runs with no prior author review of the target repository at all, and one
   repository blind-passed a second time to measure inter-run consistency. On the four with a
   prior review to compare against, it reproduced or exceeded the original review's primary
-  finding every time, and on three of those four it found real evidence — including, on one
-  repository, a hard `SyntaxError` that made the application fail to import entirely — that the
-  original review had missed (§3.12). The JVM, Rust, .NET, and Node.js runs each found a real,
+  finding every time, and on three of those four it found real evidence that the original review
+  had missed (§3.12). One finding it reported as confirmed, a `SyntaxError`, was a false
+  positive: the code is valid on the Python version that project requires (§3.10). The JVM, Rust, .NET, and Node.js runs each found a real,
   now-fixed bug in the skill's own detection or reference content rather than only in the target
   repository (§3.13–§3.16) — two structurally identical ORM/ODM-provider detection false
   negatives (`sqlite-jdbc` for JVM, `Microsoft.EntityFrameworkCore.SqlServer` for .NET), an

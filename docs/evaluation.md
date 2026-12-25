@@ -28,8 +28,8 @@ for real (§3.5), change-scope-reviewed a real merged pull request against its a
 and reframed what case 2 is actually testing after a fourth repository still produced a real
 finding (§3.7). The independent blind pass, run once per repository (§3.8–3.11) and summarized in
 §3.12, reproduced or exceeded the manual review's primary finding on all four, and found real,
-previously-missed evidence — including one hard `SyntaxError` a careful reading had missed
-entirely — on three of the four. Four further blind passes (§3.13, §3.14, §3.15, §3.16), run
+previously-missed evidence on three of the four. One finding it reported as confirmed, a
+`SyntaxError`, was a false positive (§3.10). Four further blind passes (§3.13, §3.14, §3.15, §3.16), run
 against JVM, Rust, .NET, and Node.js repositories with no prior author review at all, closed
 all four untested `deep`-tier runtime gaps flagged in §3.12 and §5 and each found a real, fixed
 bug in the skill's own detection or reference content rather than only in the target
@@ -631,18 +631,19 @@ sent inline rather than deferred. It traced this through FastAPI's dependency-in
 four endpoints) — the kind of one-level-removed tracing this project's own N+1 findings have
 praised elsewhere when done well.
 
-**The standout result of this comparison is a correctness bug §3.2 entirely missed**, caught only
-because the blind pass actually ran a parser against every file rather than reading them: `except
-InvalidTokenError, ValidationError:` in `backend/app/api/deps.py` is Python 2 syntax and a hard
-`SyntaxError` in Python 3 — the module, and therefore the application, cannot be imported at all
-in its current committed state. This was confirmed by running `ast.parse()` against every
-backend source file and quoting the exact traceback, not inferred. Filed correctly as `COR-001`,
-`Confidence: Confirmed`, under the adjacent-findings section, with the accurate observation that a
-service that cannot start has no performance profile to review — and that this should be fixed
-before any of the review's own performance recommendations can even be validated. §3.2's original
-review, which did not attempt to import or run the code, had no way to catch this; the difference
-is a direct demonstration of "verify claims by running something" outperforming "verify claims by
-reading carefully" for the one class of defect that reading alone cannot reveal.
+**Correction (2026-12-25): the correctness bug this pass reported was a false positive.** The
+blind pass filed `COR-001`, `Confidence: Confirmed`: `except InvalidTokenError, ValidationError:`
+in `backend/app/api/deps.py` is a hard `SyntaxError`, so the application cannot be imported. This
+section originally called that the standout result of the comparison. It is wrong. The reviewed
+commit declares `requires-python = ">=3.14,<4.0"` in `backend/pyproject.toml`, and Python 3.14
+accepts multiple exception types without parentheses
+([PEP 758](https://peps.python.org/pep-0758/)). The same syntax fails to parse on Python 3.13 and
+parses on 3.14.
+
+The pass did run `ast.parse()` and quote a real traceback, but on an interpreter older than the
+project supports, and neither the pass nor this write-up checked that. Running something is only
+evidence when it runs in the project's own environment. The other findings in this section do not
+depend on this one.
 
 ### 3.11 The blind pass extended to a fourth repository — `URLshortener`
 
@@ -715,8 +716,8 @@ deepening too), the escalation was earned by finding real, additional evidence t
 review had in the repository but had not surfaced, not by a looser rubric or a more generous read.
 Every one of the four also produced at least one finding — sometimes a `PERF-`, sometimes a
 correctness/maintenance one filed under rule 8 — that the original human-authored review missed
-entirely, including one (§3.10's `SyntaxError`) that a careful reading would not have caught at
-all without actually running a parser. The rule-8 "Adjacent findings" convention, introduced after
+entirely. One rule-8 finding, §3.10's `SyntaxError`, was later found to be a false positive (see
+the correction there). The rule-8 "Adjacent findings" convention, introduced after
 §3.1–§3.7 were originally written, was applied correctly and independently in both §3.9 and §3.11
 on repositories it had never been tested against.
 
